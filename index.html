@@ -331,6 +331,21 @@ svg#svgCad{height:430px;width:auto;max-width:100%;margin:0 auto}
   min-height:36px;transition:background .15s,border-color .15s}
 .btn-theme:hover{background:var(--accent-soft);border-color:var(--accent)}
 
+/* ===== Tutor vocale (pannello laterale) ===== */
+.tutor-panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:60;
+  background:var(--card);border-left:1px solid var(--border);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;
+  transition:transform .25s ease,visibility 0s linear .25s}
+.tutor-panel.open{transform:none;visibility:visible;transition:transform .25s ease}
+.tutor-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+  padding:.5rem .7rem;border-bottom:1px solid var(--border)}
+.tutor-head strong{color:var(--text);font-size:1rem}
+.tutor-panel iframe{flex:1;width:100%;border:0;background:var(--bg)}
+#tutorBtn{gap:.35em;padding:.4rem .7rem;font-weight:600;font-family:inherit;font-size:.9em}
+@media (max-width:520px){#tutorBtn span{display:none}}
+@media (min-width:1000px){body.tutor-open{padding-right:440px}}
+@media print{.tutor-panel,#tutorBtn{display:none!important}}
+
 /* ===== Tema notte (versione scura) ===== */
 :root[data-theme="dark"]{
   --bg:#0d1620;--card:#16232f;--surface2:#1b2b39;--border:#24384a;
@@ -424,6 +439,9 @@ nav.main button,nav.subnav button,.play-btn,.icon-btn,.btn-print,.quiz-btn,.ex-b
       <div class="progress-track"><span id="progressFill" style="width:0%"></span></div>
       <span class="progress-lab" id="progressLab">0/5</span>
     </div>
+    <button class="icon-btn" id="tutorBtn" aria-label="Apri il tutor vocale" title="Tutor vocale" aria-expanded="false" aria-controls="tutorPanel">
+      <svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="4" height="7.5" rx="2"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2"/></svg><span>Tutor</span>
+    </button>
     <button class="icon-btn" id="themeBtn" aria-label="Cambia tema" title="Cambia tema"></button>
     <button class="btn-print icon-btn" onclick="window.print()" aria-label="Stampa la teoria" title="Stampa teoria">
       <svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6V2.7h7V6"/><path d="M4.5 11H2.6V6.4h10.8V11H11.5"/><rect x="4.7" y="9.8" width="6.6" height="3.6"/></svg>
@@ -816,6 +834,14 @@ nav.main button,nav.subnav button,.play-btn,.icon-btn,.btn-print,.quiz-btn,.ex-b
 
 </main>
 <footer class="app-foot">Realizzato per studenti del liceo · Fisica</footer>
+<aside class="tutor-panel" id="tutorPanel" aria-label="Tutor vocale" aria-hidden="true">
+  <div class="tutor-head">
+    <strong>Tutor vocale</strong>
+    <button class="icon-btn" id="tutorClose" aria-label="Chiudi il tutor" title="Chiudi">
+      <svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+  </div>
+</aside>
 <script>
 "use strict";
 /* ==================== COSTANTI ==================== */
@@ -2028,6 +2054,56 @@ function renderMath(root){
   });
 }
 if(document.readyState!=='loading') renderMath(); else document.addEventListener('DOMContentLoaded',function(){ renderMath(); });
+
+/* ==================== TUTOR VOCALE ==================== */
+(function(){
+  const panel=document.getElementById('tutorPanel'), btn=document.getElementById('tutorBtn');
+  let frame=null, timer=0;
+  // Descrive al tutor dove si trova lo studente: sezione, scheda e valori della simulazione
+  function context(){
+    const sc=document.querySelector('section.scene.active'); if(!sc) return null;
+    const sub=sc.querySelector(':scope > nav.subnav button.active');
+    const params=[];
+    if(sub && sub.dataset.sub==='sim'){
+      const mode=sc.querySelector('.sim-mode button.active');
+      if(mode) params.push(['modalità',mode.textContent.trim()]);
+      sc.querySelectorAll('.subscene.active input[type=range]:not(.scrub)').forEach(r=>{
+        const lab=r.closest('label'), nm=lab&&lab.querySelector('.nm'), v=lab&&lab.querySelector('.v');
+        if(nm&&v&&!r.disabled) params.push([nm.textContent.trim(),v.textContent.trim()]);
+      });
+    }
+    return {type:'cinematica-context',scene:sc.id,title:sc.dataset.title||'',
+      sub:sub?sub.textContent.trim():'',params,theme:themeIsDark()?'dark':'light'};
+  }
+  function send(){
+    if(!frame||!frame.contentWindow) return;
+    const c=context(); if(!c) return;
+    frame.contentWindow.postMessage(c, location.origin==='null'?'*':location.origin);
+  }
+  function queue(){ clearTimeout(timer); timer=setTimeout(send,250); }
+  function open(){
+    if(!frame){
+      frame=document.createElement('iframe');
+      frame.src='tutor.html'; frame.title='Tutor vocale'; frame.allow='microphone; autoplay';
+      frame.addEventListener('load',send);
+      panel.appendChild(frame);
+    }
+    panel.classList.add('open'); panel.setAttribute('aria-hidden','false'); document.body.classList.add('tutor-open');
+    btn.setAttribute('aria-expanded','true'); send();
+    document.getElementById('tutorClose').focus();
+  }
+  function close(){
+    panel.classList.remove('open'); panel.setAttribute('aria-hidden','true'); document.body.classList.remove('tutor-open');
+    btn.setAttribute('aria-expanded','false'); btn.focus();
+  }
+  btn.addEventListener('click',()=>panel.classList.contains('open')?close():open());
+  document.getElementById('tutorClose').addEventListener('click',close);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&panel.classList.contains('open')) close(); });
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#mainNav button, nav.subnav button, .home-card, .sim-mode button, #homeBtn, #themeBtn')) queue();
+  },true);
+  document.addEventListener('input',e=>{ if(e.target.matches('input[type=range]:not(.scrub)')) queue(); });
+})();
 </script>
 </body>
 </html>

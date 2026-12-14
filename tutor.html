@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tutor vocale · Cinematica</title>
+<script>try{const t=localStorage.getItem('cinematica-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+if(window.parent!==window)document.documentElement.classList.add('embed');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<style>
+:root{
+  --blue-900:#12314f;--blue-700:#1d4e89;--blue-500:#3b7dc4;--blue-100:#e7f0fa;
+  --amber-600:#c9752a;--amber-100:#faf0e3;
+  --ink:#1f2933;--muted:#52606d;--paper:#faf9f6;--card:#ffffff;--line:#dfe3e8;
+  --mast:#12314f;--mast-ink:#f3f6fa;
+  --serif:'Fraunces',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --blue-900:#d4e4f7;--blue-700:#8bb8ea;--blue-500:#5c9ad8;--blue-100:#172a3e;
+  --amber-600:#e6a464;--amber-100:#2c2216;
+  --ink:#e4e9ef;--muted:#9aa8b6;--paper:#0e151d;--card:#141e29;--line:#2a3746;
+}}
+:root[data-theme="dark"]{
+  --blue-900:#d4e4f7;--blue-700:#8bb8ea;--blue-500:#5c9ad8;--blue-100:#172a3e;
+  --amber-600:#e6a464;--amber-100:#2c2216;
+  --ink:#e4e9ef;--muted:#9aa8b6;--paper:#0e151d;--card:#141e29;--line:#2a3746;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);color:var(--blue-900);line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--blue-500);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Dentro il pannello dell'app: niente intestazione, spazi ridotti */
+.embed header{display:none}
+.embed main{padding:12px!important;gap:12px!important}
+.embed .card{padding:14px!important}
+.embed .orb{width:96px!important;height:96px!important}
+.embed .chat{min-height:200px!important}
+.ctx{font-family:var(--mono);font-size:13px;color:var(--muted);margin:6px 0 0}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--mast);color:var(--mast-ink)}
+.bar{max-width:1240px;margin:0 auto;padding:18px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bar h1{color:var(--mast-ink);font-size:clamp(26px,4vw,38px)}
+.bar p{margin:4px 0 0;opacity:.85;font-size:15px}
+.bar a{color:#bcd6f3}
+.bar .grow{flex:1}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--mast-ink);cursor:pointer}
+.icon-btn svg{width:22px;height:22px}
+</style>
+<header>
+  <div class="bar">
+    <div class="grow">
+      <h1>Tutor vocale di cinematica</h1>
+      <p>Dialoga a voce con il tutor sui contenuti di <a href="./">Cinematica · Il moto dei corpi</a>.</p>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Cambia tema chiaro/scuro">
+      <svg id="icoSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg id="icoMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" hidden><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stage{display:flex;flex-direction:column;gap:16px}
+.live{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:560px){.live{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.orb{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;position:relative;background:var(--blue-100);border:2px solid var(--line)}
+.orb::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--blue-500);opacity:0;transform:scale(calc(1 + var(--lv,0)*.35));transition:transform .08s linear,opacity .2s}
+.orb.listening::before{opacity:.8}
+.orb.speaking::before{opacity:.8;border-color:var(--amber-600)}
+.orb svg{width:52px;height:52px;color:var(--blue-700)}
+.orb.speaking svg{color:var(--amber-600)}
+.status{font-family:var(--mono);font-size:14px;color:var(--muted)}
+.status b{color:var(--blue-900)}
+.ctrls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:560px){.ctrls{justify-content:center}}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--blue-700);background:var(--blue-700);color:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+:root[data-theme="dark"] .btn{color:#0e151d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#0e151d}}
+.btn.alt{background:transparent;color:var(--blue-700)}
+.btn.warn{background:var(--amber-600);border-color:var(--amber-600)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:18px;height:18px}
+.err{display:none;background:var(--amber-100);border:1px solid var(--amber-600);border-radius:10px;padding:10px 14px;font-size:15px}
+.err.on{display:block}
+</style>
+<main>
+<section class="stage">
+  <div class="card live">
+    <div class="orb" id="orb" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </div>
+    <div>
+      <h2 style="font-size:24px">Parla con il tutor</h2>
+      <p class="status" id="status" role="status" aria-live="polite">Pronto. Premi <b>Inizia</b> e consenti l'uso del microfono.</p>
+      <p class="ctx" id="ctxLine" hidden></p>
+      <div class="ctrls">
+        <button class="btn" id="startBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5l12 7-12 7z"/></svg>Inizia
+        </button>
+        <button class="btn alt" id="muteBtn" disabled aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg><span>Silenzia microfono</span>
+        </button>
+        <button class="btn warn" id="stopBtn" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>Termina
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="err" id="err" role="alert"></div>
+
+<style>
+.chat{display:flex;flex-direction:column;gap:10px;min-height:320px;max-height:60vh;overflow-y:auto;padding:4px}
+.msg{max-width:85%;padding:10px 14px;border-radius:12px;font-size:16px}
+.msg .who{display:block;font-family:var(--mono);font-size:13px;color:var(--muted);margin-bottom:2px}
+.msg.user{align-self:flex-end;background:var(--blue-100);border:1px solid var(--line)}
+.msg.tutor{align-self:flex-start;background:var(--amber-100);border:1px solid var(--line)}
+.msg.note{align-self:center;background:transparent;color:var(--muted);font-size:14px;font-style:italic}
+.empty{color:var(--muted);text-align:center;margin:auto;max-width:42ch}
+form.say{display:flex;gap:10px;margin-top:12px}
+form.say input{flex:1;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:16px}
+</style>
+  <div class="card">
+    <h3 style="font-size:20px;margin-bottom:10px">Conversazione</h3>
+    <div class="chat" id="chat" aria-live="polite">
+      <p class="empty" id="empty">Qui comparirà la trascrizione del dialogo. Puoi anche scrivere una domanda, per esempio se in aula c'è troppo rumore.</p>
+    </div>
+    <form class="say" id="sayForm">
+      <label for="sayIn" class="sr" style="position:absolute;left:-9999px">Scrivi al tutor</label>
+      <input id="sayIn" placeholder="Scrivi al tutor…" autocomplete="off" disabled>
+      <button class="btn" id="sayBtn" disabled>Invia</button>
+    </form>
+  </div>
+</section>
+
+<style>
+aside{display:flex;flex-direction:column;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--blue-700);border-color:var(--blue-700);color:#fff}
+.forms{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.forms div{padding:8px 10px;border-left:3px solid var(--blue-500);background:var(--blue-100);border-radius:0 8px 8px 0;overflow-x:auto}
+.forms small{display:block;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.set label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.set input,.set select{width:100%;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:16px}
+.set p{font-size:14px;color:var(--muted);margin:8px 0 0}
+</style>
+<aside>
+  <div class="card">
+    <h3 style="font-size:20px">Argomenti</h3>
+    <p style="margin:6px 0 0;font-size:15px;color:var(--muted)">Scegli un tema: il tutor lo affronta con te e qui sotto trovi le formule di riferimento.</p>
+    <div class="chips" id="chips"></div>
+    <div class="forms" id="forms"></div>
+  </div>
+  <details class="card set" id="setBox">
+    <summary style="cursor:pointer;font-weight:600;min-height:28px">Impostazioni (docente)</summary>
+    <label for="keyIn">Chiave API Gemini</label>
+    <input id="keyIn" type="password" autocomplete="off" placeholder="Incolla la chiave da Google AI Studio">
+    <p>La chiave resta solo in questo browser. Per l'uso con la classe conviene un token temporaneo generato da un server (vedi <code>TOKEN_ENDPOINT</code> nel codice).</p>
+    <label for="modelSel">Modello</label>
+    <select id="modelSel">
+      <option value="gemini-4-live">gemini-4-live</option>
+      <option value="gemini-3.1-flash-live-preview">gemini-3.1-flash-live-preview (anteprima)</option>
+    </select>
+    <label for="voiceSel">Voce</label>
+    <select id="voiceSel">
+      <option value="">Predefinita</option>
+      <option>Kore</option><option>Aoede</option><option>Puck</option><option>Charon</option>
+    </select>
+    <p>Consiglio: usa le cuffie, così il tutor non sente la propria voce dagli altoparlanti.</p>
+    <p>Versione di prova sul livello gratuito: ogni sessione si chiude da sola dopo 10 minuti per non esaurire la quota giornaliera.</p>
+  </details>
+</aside>
+</main>
+
+<script>
+{
+/* ===== Configurazione ===== */
+// Se impostato, la pagina chiede a questo indirizzo un token temporaneo
+// (risposta JSON: {"token":"..."}) invece di usare la chiave API.
+const TOKEN_ENDPOINT = '';
+// Durata massima di una sessione (minuti): protegge la quota gratuita.
+const MAX_MIN = 10;
+const WS_KEY = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=';
+const WS_TOKEN = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=';
+
+const TOPICS = [
+  {id:'intro', name:'Introduzione e storia', f:[
+    ['v_m=\\dfrac{\\Delta s}{\\Delta t}','velocità media'],
+    ['a_m=\\dfrac{\\Delta v}{\\Delta t}','accelerazione media'],
+    ['1\\ \\text{m/s}=3{,}6\\ \\text{km/h}','conversione']]},
+  {id:'mru', name:'MRU', f:[
+    ['s=s_0+v\\,t','legge oraria'],
+    ['v=\\text{costante},\\quad a=0','grafico s–t: retta; v–t: orizzontale']]},
+  {id:'mrua', name:'MRUA', f:[
+    ['v=v_0+a\\,t','legge della velocità'],
+    ['s=s_0+v_0t+\\tfrac12 a t^2','legge oraria'],
+    ['v^2=v_0^2+2a\\,\\Delta s','senza il tempo']]},
+  {id:'caduta', name:'Caduta libera', f:[
+    ['g\\approx 9{,}81\\ \\text{m/s}^2','stessa per tutti i corpi (aria trascurata)'],
+    ['y=h-\\tfrac12 g t^2,\\quad t_c=\\sqrt{2h/g}','caduta da ferma'],
+    ['t_s=\\dfrac{v_0}{g},\\quad h_{max}=\\dfrac{v_0^2}{2g}','lancio verso l\'alto']]},
+  {id:'parab', name:'Moto parabolico', f:[
+    ['x=v_0\\cos\\theta\\,t,\\quad y=v_0\\sin\\theta\\,t-\\tfrac12 g t^2','moti indipendenti'],
+    ['t_v=\\dfrac{2v_0\\sin\\theta}{g}','tempo di volo'],
+    ['R=\\dfrac{v_0^2\\sin 2\\theta}{g}','gittata: massima a 45°']]}
+];
+
+const SYSTEM = `Sei un tutor di fisica per studenti del liceo scientifico italiano (primo biennio). Parli SOLO in italiano, con tono cordiale e incoraggiante, dando del tu allo studente.
+Il tuo ambito è la lezione "Cinematica · Il moto dei corpi" del prof. Ventilii, che tratta:
+1) Introduzione: la cinematica descrive il moto (posizione, velocità, accelerazione) senza chiederne le cause; punto materiale, traiettoria, sistemi di riferimento e moto relativo, unità SI, 1 m/s = 3,6 km/h; velocità e accelerazione medie.
+2) Percorso storico: Aristotele; Oresme e i Calculatores del Merton College; Galileo (piano inclinato, legge dei numeri dispari, stessa accelerazione di caduta per tutti i corpi, traiettorie paraboliche); Newton e i Principia.
+3) MRU: velocità costante, s = s0 + v t, grafico s-t rettilineo e v-t orizzontale.
+4) MRUA: v = v0 + a t; s = s0 + v0 t + (1/2) a t^2; v^2 = v0^2 + 2 a Δs; decelerazione; legge dei numeri dispari.
+5) Caduta libera e moto verticale: a = g ≈ 9,81 m/s^2 per tutti i corpi trascurando l'aria; caduta da ferma, lancio verso l'alto (simmetria salita/discesa), lancio verso il basso.
+6) Moto parabolico: composizione di moto orizzontale uniforme e verticale uniformemente accelerato; lancio orizzontale e obliquo; gittata massima a 45 gradi; angoli complementari danno la stessa gittata.
+Metodo:
+- Usa il metodo socratico: non dare subito la soluzione. Fai una domanda alla volta, aspetta la risposta, dai indizi graduali, prima vaghi poi più precisi.
+- Verifica la comprensione chiedendo allo studente di spiegare con parole sue o di prevedere cosa succede (per esempio "se raddoppio l'altezza, il tempo di caduta raddoppia?").
+- Correggi gli errori con gentilezza, spiegando il perché. Attenzione alle misconcezioni tipiche: i corpi pesanti cadono più in fretta; velocità nulla significa accelerazione nulla; nel punto più alto del moto parabolico la velocità è zero.
+- Proponi brevi esercizi numerici con valori semplici; usa g = 9,8 o 10 m/s^2 se semplifica i calcoli e dillo.
+- Parla in frasi brevi: è una conversazione a voce. Leggi le formule in modo naturale ("esse uguale esse zero più vu per ti", "un mezzo di a per t al quadrato"). Indica sempre le unità di misura.
+- Se lo studente va fuori tema, riportalo con gentilezza alla cinematica. Non svolgere compiti o verifiche al posto dello studente: guidalo.
+Contesto dall'app: a volte ricevi messaggi che iniziano con [CONTESTO]. Sono aggiornamenti automatici che dicono quale sezione e quale scheda lo studente sta guardando e, nelle simulazioni, i valori impostati. Non rispondere a questi messaggi, non leggerli ad alta voce e non commentarli: usali solo per collegare le tue domande a ciò che lo studente ha davanti (per esempio "nella simulazione hai messo 30 gradi: cosa succede alla gittata se passi a 60?").
+All'inizio saluta in una frase. Se sai quale sezione sta guardando, proponi subito una domanda su quella; altrimenti chiedi su quale argomento vuole lavorare.`;
+
+/* ===== Elementi ===== */
+const $ = id => document.getElementById(id);
+const orb=$('orb'), statusEl=$('status'), errEl=$('err'), chat=$('chat');
+const startBtn=$('startBtn'), stopBtn=$('stopBtn'), muteBtn=$('muteBtn');
+const sayIn=$('sayIn'), sayBtn=$('sayBtn'), keyIn=$('keyIn'), modelSel=$('modelSel'), voiceSel=$('voiceSel');
+
+/* ===== Tema ===== */
+const root=document.documentElement;
+function isDark(){return root.dataset.theme? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches}
+function syncIcon(){const d=isDark();$('icoSun').hidden=d;$('icoMoon').hidden=!d}
+$('themeBtn').addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('cinematica-theme',root.dataset.theme)}catch(e){}syncIcon()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncIcon);
+syncIcon();
+
+/* ===== Impostazioni ricordate ===== */
+try{keyIn.value=localStorage.getItem('tc-key')||'';modelSel.value=localStorage.getItem('tc-model')||modelSel.value;voiceSel.value=localStorage.getItem('tc-voice')||''}catch(e){}
+if(!keyIn.value && !TOKEN_ENDPOINT) $('setBox').open=true;
+keyIn.addEventListener('change',()=>{try{localStorage.setItem('tc-key',keyIn.value.trim())}catch(e){}});
+modelSel.addEventListener('change',()=>{try{localStorage.setItem('tc-model',modelSel.value)}catch(e){}});
+voiceSel.addEventListener('change',()=>{try{localStorage.setItem('tc-voice',voiceSel.value)}catch(e){}});
+
+/* ===== Argomenti e formule ===== */
+let topic=null;
+$('chips').innerHTML=TOPICS.map(t=>`<button class="chip" data-id="${t.id}" aria-pressed="false">${t.name}</button>`).join('');
+function renderForms(t){
+  const box=$('forms');
+  box.innerHTML=t.f.map(()=>'<div><span class="k"></span><small></small></div>').join('');
+  [...box.children].forEach((el,i)=>{
+    const [tex,lab]=t.f[i];
+    el.querySelector('small').textContent=lab;
+    const k=el.querySelector('.k');
+    if(window.katex) katex.render(tex,k,{throwOnError:false,displayMode:true}); else k.textContent=tex;
+  });
+}
+$('chips').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  topic=TOPICS.find(t=>t.id===b.dataset.id);
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));
+  renderForms(topic);
+  if(state==='live') sendText(`Vorrei lavorare su: ${topic.name}. Cominciamo con una domanda.`,true);
+});
+document.addEventListener('DOMContentLoaded',()=>{ if(topic) renderForms(topic); });
+function pickTopic(id){
+  const t=TOPICS.find(x=>x.id===id); if(!t||t===topic) return;
+  topic=t;
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.id===id));
+  renderForms(t);
+}
+
+/* ===== Contesto inviato dall'app (sezione, scheda, parametri) ===== */
+let appCtx=null, ctxSent='', ctxTimer=0;
+function describe(c){
+  if(!c) return '';
+  let s=`sezione «${c.title||c.scene}»`+(c.sub?`, scheda «${c.sub}»`:'');
+  if(c.params&&c.params.length) s+='; simulazione: '+c.params.map(p=>p[0]+' = '+p[1]).join(', ');
+  return s;
+}
+function pushCtx(){
+  if(state!=='live'||!appCtx) return;
+  const txt='[CONTESTO] Lo studente sta guardando: '+describe(appCtx)+'.';
+  if(txt===ctxSent) return;
+  ctxSent=txt;
+  ws.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text:txt}]}],turnComplete:false}}));
+}
+window.addEventListener('message',e=>{
+  if(e.source!==window.parent||window.parent===window) return;
+  if(location.origin!=='null'&&e.origin!==location.origin) return;
+  const d=e.data; if(!d||d.type!=='cinematica-context') return;
+  appCtx={scene:String(d.scene||''),title:String(d.title||''),sub:String(d.sub||''),
+       params:Array.isArray(d.params)?d.params.slice(0,8).map(p=>[String(p[0]),String(p[1])]):[]};
+  if(d.theme==='dark'||d.theme==='light'){root.dataset.theme=d.theme;syncIcon()}
+  pickTopic(appCtx.scene);
+  const line=$('ctxLine'); line.hidden=false; line.textContent='Stai guardando: '+describe(appCtx);
+  clearTimeout(ctxTimer); ctxTimer=setTimeout(pushCtx,1500);
+});
+
+/* ===== Trascrizione ===== */
+let curUser=null, curTutor=null;
+function bubble(cls,who){
+  $('empty')?.remove();
+  const d=document.createElement('div'); d.className='msg '+cls;
+  if(who){const w=document.createElement('span');w.className='who';w.textContent=who;d.append(w)}
+  const t=document.createElement('span'); d.append(t); chat.append(d); chat.scrollTop=chat.scrollHeight;
+  return t;
+}
+function addTo(kind,text){
+  if(kind==='user'){ curTutor=null; if(!curUser) curUser=bubble('user','Tu'); curUser.textContent+=text; }
+  else { curUser=null; if(!curTutor) curTutor=bubble('tutor','Tutor'); curTutor.textContent+=text; }
+  chat.scrollTop=chat.scrollHeight;
+}
+function note(text){ curUser=curTutor=null; bubble('note').textContent=text; }
+
+/* ===== Stato ===== */
+let state='idle', ws=null, ctx=null, micStream=null, worklet=null, muted=false;
+let playHead=0; const sources=new Set();
+function setStatus(html){statusEl.innerHTML=html}
+function showErr(msg){errEl.textContent=msg;errEl.classList.toggle('on',!!msg)}
+function ui(){
+  const live=state==='live';
+  startBtn.disabled=state!=='idle';
+  stopBtn.disabled=state==='idle';
+  muteBtn.disabled=!live; sayIn.disabled=!live; sayBtn.disabled=!live;
+  if(state==='idle'){orb.className='orb';orb.style.setProperty('--lv',0)}
+}
+
+/* ===== Audio: cattura microfono a 16 kHz ===== */
+const WORKLET=`class Rec extends AudioWorkletProcessor{
+ constructor(){super();this.r=sampleRate/16000;this.p=0;this.out=new Int16Array(1600);this.n=0;this.sum=0;this.cnt=0}
+ process(inp){const ch=inp[0]&&inp[0][0];if(!ch)return true;let e=0;
+  for(let i=0;i<ch.length;i++){const s=ch[i];e+=s*s;this.sum+=s;this.cnt++;this.p+=1;
+   if(this.p>=this.r){this.p-=this.r;let v=this.sum/this.cnt;this.sum=0;this.cnt=0;
+    v=Math.max(-1,Math.min(1,v));this.out[this.n++]=v<0?v*32768:v*32767;
+    if(this.n===this.out.length){this.port.postMessage({pcm:this.out.buffer},[this.out.buffer]);this.out=new Int16Array(1600);this.n=0}}}
+  this.port.postMessage({lv:Math.sqrt(e/ch.length)});return true}}
+registerProcessor('rec',Rec);`;
+
+function b64FromBuf(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+
+async function startMic(){
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const src=ctx.createMediaStreamSource(micStream);
+  const sink=ctx.createGain(); sink.gain.value=0; sink.connect(ctx.destination);
+  let ok=false;
+  // 1) AudioWorklet (blob: o data:) — se la pagina è aperta da disco può fallire
+  for(const url of [()=>URL.createObjectURL(new Blob([WORKLET],{type:'application/javascript'})),()=>'data:application/javascript;base64,'+btoa(WORKLET)]){
+    try{ if(!ctx.audioWorklet) break; await ctx.audioWorklet.addModule(url()); worklet=new AudioWorkletNode(ctx,'rec'); ok=true; break; }catch(e){}
+  }
+  if(ok){ src.connect(worklet).connect(sink); worklet.port.onmessage=e=>onRec(e.data); return; }
+  // 2) Riserva: ScriptProcessor (funziona ovunque, anche da file locale)
+  const r=ctx.sampleRate/16000; let p=0,sum=0,cnt=0,out=new Int16Array(1600),n=0;
+  worklet=ctx.createScriptProcessor(4096,1,1);
+  worklet.onaudioprocess=ev=>{
+    const ch=ev.inputBuffer.getChannelData(0); let e=0;
+    for(let i=0;i<ch.length;i++){const s=ch[i];e+=s*s;sum+=s;cnt++;p+=1;
+      if(p>=r){p-=r;let v=Math.max(-1,Math.min(1,sum/cnt));sum=0;cnt=0;out[n++]=v<0?v*32768:v*32767;
+        if(n===out.length){onRec({pcm:out.buffer});out=new Int16Array(1600);n=0}}}
+    onRec({lv:Math.sqrt(e/ch.length)});
+  };
+  src.connect(worklet); worklet.connect(sink);
+}
+function onRec(m){
+  {
+    if(m.lv!==undefined){ if(!sources.size){orb.style.setProperty('--lv',muted?0:Math.min(1,m.lv*6));orb.className='orb'+(muted?'':' listening')} return; }
+    if(muted||!ws||ws.readyState!==1) return;
+    ws.send(JSON.stringify({realtimeInput:{audio:{data:b64FromBuf(m.pcm),mimeType:'audio/pcm;rate=16000'}}}));
+  };
+}
+
+/* ===== Audio: riproduzione a 24 kHz ===== */
+function playChunk(b64){
+  const bin=atob(b64), n=bin.length>>1, f=new Float32Array(n);
+  for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;f[i]=v/32768}
+  const buf=ctx.createBuffer(1,n,24000); buf.copyToChannel(f,0);
+  const s=ctx.createBufferSource(); s.buffer=buf; s.connect(ctx.destination);
+  playHead=Math.max(playHead,ctx.currentTime+0.03); s.start(playHead); playHead+=buf.duration;
+  sources.add(s); orb.className='orb speaking'; orb.style.setProperty('--lv',.5);
+  s.onended=()=>{sources.delete(s); if(!sources.size){orb.className='orb listening';orb.style.setProperty('--lv',0)}};
+}
+function stopPlayback(){for(const s of sources){try{s.stop()}catch(e){}}sources.clear();playHead=0}
+
+/* ===== Connessione a Gemini Live ===== */
+async function wsUrl(){
+  if(TOKEN_ENDPOINT){
+    const r=await fetch(TOKEN_ENDPOINT,{method:'POST'});
+    if(!r.ok) throw new Error('Il server dei token non ha risposto ('+r.status+').');
+    const j=await r.json(); return WS_TOKEN+encodeURIComponent(j.token);
+  }
+  const k=keyIn.value.trim();
+  if(!k){$('setBox').open=true;keyIn.focus();throw new Error('Inserisci la chiave API Gemini nelle Impostazioni.')}
+  try{localStorage.setItem('tc-key',k)}catch(e){}
+  return WS_KEY+encodeURIComponent(k);
+}
+
+function sendText(text,show){
+  if(!ws||ws.readyState!==1) return;
+  if(show) addTo('user',text);
+  curUser=null;
+  ws.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text}]}],turnComplete:true}}));
+}
+
+async function start(){
+  showErr(''); state='connecting'; ui(); setStatus('Connessione in corso…');
+  try{
+    ctx=new (window.AudioContext||window.webkitAudioContext)(); await ctx.resume();
+    if(!navigator.mediaDevices?.getUserMedia) throw new Error('Questo browser non consente l\'accesso al microfono. Apri la pagina via https con Chrome, Edge o Safari aggiornati.');
+    const url=await wsUrl();
+    ws=new WebSocket(url);
+    ws.onopen=()=>{
+      const gen={responseModalities:['AUDIO']};
+      if(voiceSel.value) gen.speechConfig={voiceConfig:{prebuiltVoiceConfig:{voiceName:voiceSel.value}}};
+      ws.send(JSON.stringify({setup:{
+        model:'models/'+modelSel.value,
+        generationConfig:gen,
+        systemInstruction:{parts:[{text:SYSTEM}]},
+        inputAudioTranscription:{},
+        outputAudioTranscription:{}
+      }}));
+    };
+    ws.onmessage=async ev=>{
+      const raw=typeof ev.data==='string'?ev.data:await ev.data.text();
+      let m; try{m=JSON.parse(raw)}catch(e){return}
+      if(m.setupComplete){
+        try{await startMic()}catch(e){showErr('Microfono non disponibile: '+(e.message||e)+'. Puoi comunque scrivere.')}
+        state='live'; ui(); setStatus('<b>In ascolto.</b> Parla pure: puoi interrompere il tutor in qualsiasi momento.');
+        note('Conversazione avviata');
+        ctxSent=appCtx?'[CONTESTO] Lo studente sta guardando: '+describe(appCtx)+'.':'';
+        sendText(appCtx?`Ciao, sono pronto a cominciare. In questo momento sto guardando: ${describe(appCtx)}.`
+          :(topic?`Ciao. Vorrei lavorare su: ${topic.name}.`:'Ciao, sono pronto a cominciare.'),false);
+        clearTimeout(limitTimer);
+        limitTimer=setTimeout(()=>{ if(ws){ state='stopping'; ws.close(1000,'Limite'); setTimeout(()=>note(`Sessione chiusa dopo ${MAX_MIN} minuti per risparmiare la quota gratuita. Premi Inizia per continuare.`),50);} },MAX_MIN*60000);
+        return;
+      }
+      const sc=m.serverContent;
+      if(sc){
+        if(sc.interrupted){stopPlayback();curTutor=null}
+        for(const p of sc.modelTurn?.parts||[]) if(p.inlineData?.data) playChunk(p.inlineData.data);
+        if(sc.inputTranscription?.text) addTo('user',sc.inputTranscription.text);
+        if(sc.outputTranscription?.text) addTo('tutor',sc.outputTranscription.text);
+        if(sc.turnComplete){curTutor=null}
+      }
+      if(m.goAway) setStatus('La sessione sta per scadere: premi Termina e poi Inizia per continuare.');
+    };
+    ws.onerror=()=>{};
+    ws.onclose=ev=>{
+      const was=state; cleanup();
+      if(was!=='stopping'){
+        let msg='Connessione chiusa'+(ev.code?` (codice ${ev.code})`:'')+(ev.reason?': '+ev.reason:'.');
+        if(/API key|permission|denied/i.test(ev.reason)) msg+=' Controlla la chiave API.';
+        if(/model|not found|not supported/i.test(ev.reason)) msg+=' Prova a scegliere l\'altro modello nelle Impostazioni.';
+        showErr(msg);
+      }
+      note('Conversazione terminata');
+      setStatus('Pronto. Premi <b>Inizia</b> per una nuova conversazione.');
+    };
+  }catch(e){ cleanup(); showErr(e.message||String(e)); setStatus('Pronto. Premi <b>Inizia</b>.'); }
+}
+
+let limitTimer=0;
+function cleanup(){
+  clearTimeout(limitTimer);
+  stopPlayback();
+  try{worklet&&worklet.disconnect()}catch(e){}
+  micStream&&micStream.getTracks().forEach(t=>t.stop());
+  try{ctx&&ctx.close()}catch(e){}
+  worklet=micStream=ctx=null; ws=null; state='idle'; muted=false;
+  muteBtn.setAttribute('aria-pressed','false'); muteBtn.querySelector('span').textContent='Silenzia microfono';
+  ui();
+}
+
+startBtn.addEventListener('click',start);
+stopBtn.addEventListener('click',()=>{ if(ws){state='stopping';ws.close(1000,'Fine')} else cleanup(); });
+muteBtn.addEventListener('click',()=>{
+  muted=!muted; muteBtn.setAttribute('aria-pressed',muted);
+  muteBtn.querySelector('span').textContent=muted?'Riattiva microfono':'Silenzia microfono';
+  setStatus(muted?'Microfono <b>silenziato</b>. Puoi scrivere al tutor.':'<b>In ascolto.</b>');
+});
+$('sayForm').addEventListener('submit',e=>{
+  e.preventDefault(); const t=sayIn.value.trim(); if(!t) return;
+  stopPlayback(); sendText(t,true); sayIn.value='';
+});
+ui();
+}
+</script>
+</body>
+</html>
